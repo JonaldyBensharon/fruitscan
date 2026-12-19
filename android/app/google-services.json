@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "946294041661",
+    "project_id": "fruitscan-ca0fc",
+    "storage_bucket": "fruitscan-ca0fc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:946294041661:android:aff650c7f2a3a12af6ce54",
+        "android_client_info": {
+          "package_name": "com.example.fruitscan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAl7k_iKG7W3pASWyz0T9772xFBD6A5Vrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
