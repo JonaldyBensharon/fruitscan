@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../core/ripeness_ui.dart';
 import '../core/theme.dart';
 import '../providers/scan_provider.dart';
 import '../widgets/ripeness_badge.dart';
@@ -16,51 +17,60 @@ class ResultScreen extends StatelessWidget {
       return const Scaffold(body: Center(child: Text('Belum ada hasil')));
     }
     return Scaffold(
-      body: Column(children: [
-        ClipRRect(
-          borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(56), bottomRight: Radius.circular(12)),
-          child: Stack(children: [
-            Image.memory(p.imageBytes!, height: 340, width: double.infinity, fit: BoxFit.cover),
-            Positioned(
-              top: 52, left: 16,
-              child: CircleAvatar(
-                backgroundColor: Colors.white,
-                child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: AppColors.forest),
-                    onPressed: () => context.pop()),
+      body: SingleChildScrollView(
+        child: Column(children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(56), bottomRight: Radius.circular(12)),
+            child: Stack(children: [
+              Image.memory(p.imageBytes!, height: 340, width: double.infinity, fit: BoxFit.cover),
+              Positioned(
+                top: 52, left: 16,
+                child: CircleAvatar(
+                  backgroundColor: Colors.white,
+                  child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: AppColors.forest),
+                      onPressed: () => context.pop()),
+                ),
               ),
-            ),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Hasil klasifikasi', style: TextStyle(color: Colors.black54)),
-            const SizedBox(height: 8),
-            RipenessBadge(r.ripeness),
-            const SizedBox(height: 20),
-            Text('Tingkat keyakinan ${(r.confidence * 100).toStringAsFixed(1)}%',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                  value: r.confidence, minHeight: 12,
-                  color: r.ripeness.color, backgroundColor: AppColors.lime.withOpacity(.4)),
-            ),
-            const SizedBox(height: 16),
-            Text(r.ripeness.tip, style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity, height: 54,
-              child: OutlinedButton(
-                onPressed: () { p.reset(); context.go('/'); },
-                child: const Text('Scan buah lain'),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Hasil klasifikasi', style: TextStyle(color: Colors.black54)),
+              const SizedBox(height: 8),
+              RipenessBadge(r.ripeness),
+              const SizedBox(height: 20),
+              Text('Tingkat keyakinan ${(r.confidence * 100).toStringAsFixed(1)}%',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                    value: r.confidence, minHeight: 12,
+                    color: r.ripeness.uiColor, backgroundColor: AppColors.lime.withOpacity(.4)),
               ),
-            ),
-          ]),
-        ),
-      ]),
+              const SizedBox(height: 16),
+              Text(r.ripeness.advice, style: const TextStyle(fontSize: 16)),
+              const SizedBox(height: 12),
+              Text(
+                'Model hanya andal untuk foto jeruk. Objek lain tetap akan '
+                    'dimasukkan ke salah satu kategori.'
+                    '${r.modelVersion != null ? '\nModel: ${r.modelVersion}' : ''}',
+                style: const TextStyle(fontSize: 12, color: Colors.black45),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity, height: 54,
+                child: OutlinedButton(
+                  onPressed: () { p.reset(); context.go('/'); },
+                  child: const Text('Scan buah lain'),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }

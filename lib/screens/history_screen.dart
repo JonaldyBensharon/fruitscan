@@ -6,13 +6,9 @@ import '../core/theme.dart';
 import '../models/classification_record.dart';
 import '../models/classification_result.dart';
 import '../providers/history_provider.dart';
+import '../core/ripeness_ui.dart';
 
-Color _color(Ripeness r) => switch (r) {
-  Ripeness.belumMatang => const Color(0xFF4CAF50),
-  Ripeness.setengahMatang => const Color(0xFFE0A800),
-  Ripeness.matang => const Color(0xFFEF6C00),
-};
-
+Color _color(Ripeness r) => r.uiColor;
 String _two(int n) => n.toString().padLeft(2, '0');
 
 String _fmt(DateTime d) =>
@@ -33,6 +29,9 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = context.watch<HistoryProvider>();
     final acc = h.accuracy;
+    // 3 kartu per baris: (lebar layar - padding 48 - 2 jarak 10) / 3
+    final cardWidth =
+    ((MediaQuery.of(context).size.width - 48 - 20) / 3).floorToDouble();
     return Scaffold(
       body: Column(children: [
         Container(
@@ -69,18 +68,21 @@ class HistoryScreen extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-          child: Row(children: [
-            for (final r in Ripeness.values) ...[
-              Expanded(
-                child: _CountCard(
-                  label: ClassificationRecord.kategoriText(r),
-                  count: h.counts[r] ?? 0,
-                  color: _color(r),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final r in Ripeness.values)
+                SizedBox(
+                  width: cardWidth,
+                  child: _CountCard(
+                    label: ClassificationRecord.kategoriText(r),
+                    count: h.counts[r] ?? 0,
+                    color: _color(r),
+                  ),
                 ),
-              ),
-              if (r != Ripeness.values.last) const SizedBox(width: 10),
             ],
-          ]),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
@@ -180,27 +182,30 @@ class _RecordTile extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Label asli buah ini',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-          for (final x in Ripeness.values)
-            ListTile(
-              title: Text(ClassificationRecord.kategoriText(x)),
-              trailing:
-              r.labelAsli == x ? const Icon(Icons.check_circle) : null,
-              onTap: () => save(ctx, x),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Label asli buah ini',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
-          if (r.labelAsli != null)
-            ListTile(
-              title: const Text('Hapus label'),
-              leading: const Icon(Icons.delete_outline),
-              onTap: () => save(ctx, null),
-            ),
-        ]),
+            for (final x in Ripeness.values)
+              ListTile(
+                title: Text(ClassificationRecord.kategoriText(x)),
+                trailing:
+                r.labelAsli == x ? const Icon(Icons.check_circle) : null,
+                onTap: () => save(ctx, x),
+              ),
+            if (r.labelAsli != null)
+              ListTile(
+                title: const Text('Hapus label'),
+                leading: const Icon(Icons.delete_outline),
+                onTap: () => save(ctx, null),
+              ),
+          ]),
+        ),
       ),
     );
   }

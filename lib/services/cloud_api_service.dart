@@ -3,24 +3,38 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import '../core/api_exception.dart';
 import '../core/config.dart';
 import '../models/classification_result.dart';
+import 'local_classifier_service.dart';
 
-/// Error dengan pesan yang siap ditampilkan ke pengguna.
-class ApiException implements Exception {
-  final String message;
-  const ApiException(this.message);
-  @override
-  String toString() => message;
-}
+export '../core/api_exception.dart';
 
-/// Mengirim gambar ke model di cloud, menerima kategori kematangan.
+/// Mengklasifikasi gambar: model lokal, API cloud, atau tiruan (lihat Config.mode).
 class CloudApiService {
+  final _local = LocalClassifierService();
+
   Future<ClassificationResult> classify(
       Uint8List bytes, String filename) async {
     _validate(bytes, filename);
-    if (Config.useMock) return _mock();
+    switch (Config.mode) {
+      case ClassifierMode.mock:
+        return _mock();
+      case ClassifierMode.local:
+        return _local.classify(bytes);
+      case ClassifierMode.cloud:
+        try {
+          return await _cloud(bytes, filename);
+        } on ApiException catch (e) {
+          if (Config.fallbackToLocal && e.unreachable) {
+            return _local.classify(bytes);
+          }
+          rethrow;
+        }
+    }
+  }
 
+  Future<ClassificationResult> _cloud(Uint8List bytes, String filename) async {
     try {
       final req = http.MultipartRequest(
           'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
@@ -30,16 +44,22 @@ class CloudApiService {
       final res = await http.Response.fromStream(streamed);
       if (res.statusCode != 200) {
         throw ApiException(
-            'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.');
+          'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.',
+          unreachable: res.statusCode >= 500,
+        );
       }
       return ClassificationResult.fromJson(
           jsonDecode(res.body) as Map<String, dynamic>);
     } on TimeoutException {
       throw ApiException(
-          'Waktu tunggu habis (${Config.apiTimeout.inSeconds} detik). Coba lagi.');
+        'Waktu tunggu habis (${Config.apiTimeout.inSeconds} detik). Coba lagi.',
+        unreachable: true,
+      );
     } on http.ClientException {
       throw const ApiException(
-          'Tidak ada koneksi internet atau server tidak terjangkau.');
+        'Tidak ada koneksi internet atau server tidak terjangkau.',
+        unreachable: true,
+      );
     } on FormatException catch (e) {
       throw ApiException('Response server tidak valid: ${e.message}');
     } on TypeError {
