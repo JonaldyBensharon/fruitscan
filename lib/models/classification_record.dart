@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'classification_result.dart';
 
-/// Satu baris riwayat analisis yang tersimpan di Firestore.
 class ClassificationRecord {
   final String id;
   final String fileName;
@@ -9,7 +8,7 @@ class ClassificationRecord {
   final double confidence;
   final String source; // 'device' | 'drive'
   final String? modelVersion;
-  final Ripeness? labelAsli; // diisi manual saat pengujian akurasi
+  final Ripeness? labelAsli;
   final DateTime createdAt;
 
   const ClassificationRecord({
@@ -23,11 +22,7 @@ class ClassificationRecord {
     this.labelAsli,
   });
 
-  static String kategoriText(Ripeness r) => switch (r) {
-    Ripeness.belumMatang => 'Belum Matang',
-    Ripeness.setengahMatang => 'Setengah Matang',
-    Ripeness.matang => 'Matang',
-  };
+  static String kategoriText(Ripeness r) => r.displayName;
 
   /// Kembali null kalau dokumennya rusak/tidak lengkap.
   static ClassificationRecord? tryFromDoc(
