@@ -1,50 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 import '../core/api_exception.dart';
 import '../core/config.dart';
 import '../models/classification_result.dart';
-import 'local_classifier_service.dart';
 
-export '../core/api_exception.dart';
-
-/// Mengklasifikasi gambar: model lokal, API cloud, atau tiruan (lihat Config.mode).
+// Mengirim gambar ke model di Cloud dan membaca hasilnya
 class CloudApiService {
-  final _local = LocalClassifierService();
-
   Future<ClassificationResult> classify(
       Uint8List bytes, String filename) async {
-    _validate(bytes, filename);
-    switch (Config.mode) {
-      case ClassifierMode.mock:
-        return _mock();
-      case ClassifierMode.local:
-        return _local.classify(bytes);
-      case ClassifierMode.cloud:
-        try {
-          return await _cloud(bytes, filename);
-        } on ApiException catch (e) {
-          if (Config.fallbackToLocal && e.unreachable) {
-            return _local.classify(bytes);
-          }
-          rethrow;
-        }
-    }
-  }
-
-  Future<ClassificationResult> _cloud(Uint8List bytes, String filename) async {
     try {
-      final req = http.MultipartRequest(
-          'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
-        ..files.add(
-            http.MultipartFile.fromBytes('image', bytes, filename: filename));
-      final streamed = await req.send().timeout(Config.apiTimeout);
-      final res = await http.Response.fromStream(streamed);
+      final res = await _post(bytes, filename).timeout(Config.cloudTimeout);
       if (res.statusCode != 200) {
         throw ApiException(
-          'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.',
+          _errorMessage(res),
           unreachable: res.statusCode >= 500,
         );
       }
@@ -52,7 +23,7 @@ class CloudApiService {
           jsonDecode(res.body) as Map<String, dynamic>);
     } on TimeoutException {
       throw ApiException(
-        'Waktu tunggu habis (${Config.apiTimeout.inSeconds} detik). Coba lagi.',
+        'Waktu tunggu habis (${Config.cloudTimeout.inSeconds} detik).',
         unreachable: true,
       );
     } on http.ClientException {
@@ -67,23 +38,30 @@ class CloudApiService {
     }
   }
 
-  void _validate(Uint8List bytes, String filename) {
-    if (bytes.length > Config.maxImageBytes) {
-      throw const ApiException('Ukuran gambar melebihi 10 MB.');
-    }
-    final ext = filename.split('.').last.toLowerCase();
-    if (!Config.allowedExtensions.contains(ext)) {
-      throw const ApiException('Format gambar harus JPG atau PNG.');
-    }
+  Future<http.Response> _post(Uint8List bytes, String filename) async {
+    final req = http.MultipartRequest(
+        'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
+      ..files.add(http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: filename,
+        contentType: _mediaType(filename),
+      ));
+    return http.Response.fromStream(await req.send());
   }
 
-  Future<ClassificationResult> _mock() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
-    final r = Random();
-    return ClassificationResult(
-      Ripeness.values[r.nextInt(Ripeness.values.length)],
-      0.75 + r.nextDouble() * 0.24,
-      modelVersion: 'mock',
-    );
+  MediaType _mediaType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    return MediaType('image', ext == 'png' ? 'png' : 'jpeg');
+  }
+
+  // Backend mengirim {"error":{"code":"...","message":"..."}}.
+  String _errorMessage(http.Response res) {
+    try {
+      final j = jsonDecode(res.body);
+      final e = j is Map ? j['error'] : null;
+      if (e is Map && e['message'] is String) return e['message'] as String;
+    } catch (_) {}
+    return 'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.';
   }
 }

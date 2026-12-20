@@ -2,14 +2,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/classification_result.dart';
-import '../services/cloud_api_service.dart';
+import '../services/classifier_service.dart';
 import '../services/drive_service.dart';
 import '../services/firestore_service.dart';
 
 enum ScanStatus { idle, loading, done, error }
 
 class ScanProvider extends ChangeNotifier {
-  final _cloud = CloudApiService();
+  final _classifier = ClassifierService(); 
   final _store = FirestoreService();
   final drive = DriveService();
   final _picker = ImagePicker();
@@ -59,7 +59,7 @@ class ScanProvider extends ChangeNotifier {
     status = ScanStatus.loading;
     notifyListeners();
     try {
-      final r = await _cloud.classify(imageBytes!, fileName);
+      final r = await _classifier.classify(imageBytes!, fileName);
       result = r;
       lastScanId = _store.saveScan(
         fileName: fileName,

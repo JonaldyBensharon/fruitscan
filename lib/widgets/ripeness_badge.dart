@@ -8,20 +8,20 @@ class RipenessBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-    decoration: BoxDecoration(
-      color: ripeness.uiColor,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(22),
-        bottomRight: Radius.circular(22),
-        topRight: Radius.circular(6),
-        bottomLeft: Radius.circular(6),
-      ),
-    ),
-    child: Text(
-      ripeness.displayName,
-      style: const TextStyle(
-          color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600),
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: ripeness.uiColor,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(22),
+            bottomRight: Radius.circular(22),
+            topRight: Radius.circular(6),
+            bottomLeft: Radius.circular(6),
+          ),
+        ),
+        child: Text(
+          ripeness.displayName,
+          style: const TextStyle(
+              color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+      );
 }

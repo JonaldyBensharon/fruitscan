@@ -1,17 +1,16 @@
-enum ClassifierMode { mock, local, cloud }
+// auto  : Penggunaan Cloud secara default jika terjangkau dan otomatis beralih ke model lokal jika tidak
+// cloud : Pengujian hanya Cloud 
+// local : Pengujian hanya model di perangkat 
+enum ClassifierMode { auto, cloud, local }
 
 class Config {
-  /// Ganti dengan URL endpoint model di cloud (Cloud Run / API Gateway / dll).
-  static const baseUrl = 'https://YOUR-CLOUD-ENDPOINT.example.com';
+  static const baseUrl =
+      'https://orange-classifier-api-production.up.railway.app';
   static const predictPath = '/predict';
 
-  /// local = model TFLite di HP, cloud = API Jonaldy, mock = hasil acak.
-  static const mode = ClassifierMode.local;
+  static const mode = ClassifierMode.auto;
 
-  /// Kalau mode cloud gagal (offline/timeout), pakai model lokal.
-  static const fallbackToLocal = true;
-
-  static const maxImageBytes = 10 * 1024 * 1024; // 10 MB
-  static const apiTimeout = Duration(seconds: 30);
+  static const maxImageBytes = 10 * 1024 * 1024; // 10 MB (batas backend)
+  static const cloudTimeout = Duration(seconds: 15);
   static const allowedExtensions = ['jpg', 'jpeg', 'png'];
 }

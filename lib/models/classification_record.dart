@@ -24,7 +24,7 @@ class ClassificationRecord {
 
   static String kategoriText(Ripeness r) => r.displayName;
 
-  /// Kembali null kalau dokumennya rusak/tidak lengkap.
+  // Kembali null kalau dokumennya rusak/tidak lengkap
   static ClassificationRecord? tryFromDoc(
       DocumentSnapshot<Map<String, dynamic>> d) {
     final m = d.data();

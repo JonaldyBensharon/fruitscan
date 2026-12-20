@@ -15,8 +15,10 @@ class AppTheme {
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.cream,
         colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColors.leaf, primary: AppColors.forest, secondary: AppColors.citrus),
-        textTheme: GoogleFonts.outfitTextTheme().apply(
-            bodyColor: AppColors.ink, displayColor: AppColors.ink),
+            seedColor: AppColors.leaf,
+            primary: AppColors.forest,
+            secondary: AppColors.citrus),
+        textTheme: GoogleFonts.outfitTextTheme()
+            .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
       );
 }
