@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 import '../core/config.dart';
 import '../models/classification_result.dart';
 
@@ -14,7 +15,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Mengirim gambar ke model di cloud, menerima kategori kematangan.
+// Mengirim gambar ke model di cloud, menerima kategori hasil klasifikasi.
 class CloudApiService {
   Future<ClassificationResult> classify(
       Uint8List bytes, String filename) async {
@@ -24,13 +25,16 @@ class CloudApiService {
     try {
       final req = http.MultipartRequest(
           'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
-        ..files.add(
-            http.MultipartFile.fromBytes('image', bytes, filename: filename));
+        ..files.add(http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: filename,
+          contentType: _mediaType(filename),
+        ));
       final streamed = await req.send().timeout(Config.apiTimeout);
       final res = await http.Response.fromStream(streamed);
       if (res.statusCode != 200) {
-        throw ApiException(
-            'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.');
+        throw ApiException(_errorMessage(res));
       }
       return ClassificationResult.fromJson(
           jsonDecode(res.body) as Map<String, dynamic>);
@@ -48,6 +52,9 @@ class CloudApiService {
   }
 
   void _validate(Uint8List bytes, String filename) {
+    if (bytes.isEmpty) {
+      throw const ApiException('File gambar kosong.');
+    }
     if (bytes.length > Config.maxImageBytes) {
       throw const ApiException('Ukuran gambar melebihi 10 MB.');
     }
@@ -55,6 +62,21 @@ class CloudApiService {
     if (!Config.allowedExtensions.contains(ext)) {
       throw const ApiException('Format gambar harus JPG atau PNG.');
     }
+  }
+
+  MediaType _mediaType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    return MediaType('image', ext == 'png' ? 'png' : 'jpeg');
+  }
+
+  /// Backend mengirim {"error":{"code":"...","message":"..."}}.
+  String _errorMessage(http.Response res) {
+    try {
+      final j = jsonDecode(res.body);
+      final e = j is Map ? j['error'] : null;
+      if (e is Map && e['message'] is String) return e['message'] as String;
+    } catch (_) {}
+    return 'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.';
   }
 
   Future<ClassificationResult> _mock() async {

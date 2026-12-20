@@ -23,13 +23,9 @@ class ClassificationRecord {
     this.labelAsli,
   });
 
-  static String kategoriText(Ripeness r) => switch (r) {
-    Ripeness.belumMatang => 'Belum Matang',
-    Ripeness.setengahMatang => 'Setengah Matang',
-    Ripeness.matang => 'Matang',
-  };
+  static String kategoriText(Ripeness r) => r.displayName;
 
-  /// Kembali null kalau dokumennya rusak/tidak lengkap.
+  // Kembali null kalau dokumennya rusak/tidak lengkap
   static ClassificationRecord? tryFromDoc(
       DocumentSnapshot<Map<String, dynamic>> d) {
     final m = d.data();

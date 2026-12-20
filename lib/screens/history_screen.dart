@@ -6,12 +6,7 @@ import '../core/theme.dart';
 import '../models/classification_record.dart';
 import '../models/classification_result.dart';
 import '../providers/history_provider.dart';
-
-Color _color(Ripeness r) => switch (r) {
-  Ripeness.belumMatang => const Color(0xFF4CAF50),
-  Ripeness.setengahMatang => const Color(0xFFE0A800),
-  Ripeness.matang => const Color(0xFFEF6C00),
-};
+import '../widgets/ripeness_badge.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -69,18 +64,22 @@ class HistoryScreen extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-          child: Row(children: [
-            for (final r in Ripeness.values) ...[
-              Expanded(
-                child: _CountCard(
-                  label: ClassificationRecord.kategoriText(r),
-                  count: h.counts[r] ?? 0,
-                  color: _color(r),
+          child: LayoutBuilder(builder: (context, c) {
+            const gap = 10.0;
+            final w = ((c.maxWidth - gap * 2) / 3).floorToDouble();
+            return Wrap(spacing: gap, runSpacing: gap, children: [
+              for (final r in Ripeness.values)
+                SizedBox(
+                  width: w,
+                  height: 92,
+                  child: _CountCard(
+                    label: ClassificationRecord.kategoriText(r),
+                    count: h.counts[r] ?? 0,
+                    color: r.color,
+                  ),
                 ),
-              ),
-              if (r != Ripeness.values.last) const SizedBox(width: 10),
-            ],
-          ]),
+            ]);
+          }),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
@@ -144,19 +143,21 @@ class _CountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
     decoration: BoxDecoration(
       color: color.withOpacity(.12),
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Column(children: [
+    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Text('$count',
           style: TextStyle(
-              fontSize: 26, fontWeight: FontWeight.w700, color: color)),
+              fontSize: 24, fontWeight: FontWeight.w700, color: color)),
       const SizedBox(height: 2),
       Text(label,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
     ]),
   );
 }
@@ -207,7 +208,7 @@ class _RecordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = _color(r.ripeness);
+    final c = r.ripeness.color;
     final asli = r.labelAsli;
     return GestureDetector(
       onTap: () => _pickLabel(context),
@@ -256,8 +257,10 @@ class _RecordTile extends StatelessWidget {
                           ? const Color(0xFF2E7D32)
                           : Colors.redAccent),
                   const SizedBox(width: 4),
-                  Text('Asli: ${ClassificationRecord.kategoriText(asli)}',
-                      style: const TextStyle(fontSize: 12)),
+                  Flexible(
+                    child: Text('Asli: ${ClassificationRecord.kategoriText(asli)}',
+                        style: const TextStyle(fontSize: 12)),
+                  ),
                 ]),
               ],
             ]),

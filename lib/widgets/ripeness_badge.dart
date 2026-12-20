@@ -3,20 +3,14 @@ import '../core/theme.dart';
 import '../models/classification_result.dart';
 
 extension RipenessUi on Ripeness {
-  String get label => switch (this) {
-        Ripeness.belumMatang => 'Belum matang',
-        Ripeness.setengahMatang => 'Setengah matang',
-        Ripeness.matang => 'Matang',
-      };
+  String get label => displayName;
+
   Color get color => switch (this) {
-        Ripeness.belumMatang => AppColors.leaf,
-        Ripeness.setengahMatang => const Color(0xFFE0A800),
-        Ripeness.matang => AppColors.citrus,
-      };
-  String get tip => switch (this) {
-        Ripeness.belumMatang => 'Simpan dulu beberapa hari sebelum dimakan.',
-        Ripeness.setengahMatang => 'Hampir siap, tunggu 1–2 hari lagi.',
-        Ripeness.matang => 'Siap dimakan sekarang.',
+        Ripeness.blackspotted => const Color(0xFF455A64),
+        Ripeness.cankered => const Color(0xFFC62828),
+        Ripeness.fresh => const Color(0xFFEF6C00),
+        Ripeness.green => AppColors.leaf,
+        Ripeness.rotten => const Color(0xFF6D4C41),
       };
 }
 
@@ -33,6 +27,6 @@ class RipenessBadge extends StatelessWidget {
               topRight: Radius.circular(6), bottomLeft: Radius.circular(6)),
         ),
         child: Text(ripeness.label,
-            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
       );
 }

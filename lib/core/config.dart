@@ -1,10 +1,11 @@
 class Config {
-  /// Ganti dengan URL endpoint model di cloud (Cloud Run / API Gateway / dll).
-  static const baseUrl = 'https://YOUR-CLOUD-ENDPOINT.example.com';
+  // Endpoint model di Railway.
+  static const baseUrl = 'https://orange-classifier-api-production.up.railway.app';
   static const predictPath = '/predict';
+  static const healthPath = '/health';
 
-  /// true = pakai hasil tiruan (tanpa server). Ubah ke false saat API Jonaldy siap.
-  static const useMock = true;
+  // true = menggunakan hasil tiruan (tanpa server), hanya untuk menguji tampilan UI.
+  static const useMock = false;
 
   static const maxImageBytes = 10 * 1024 * 1024; // 10 MB
   static const apiTimeout = Duration(seconds: 30);
