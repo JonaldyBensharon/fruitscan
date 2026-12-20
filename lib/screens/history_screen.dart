@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../core/ripeness_ui.dart';
 import '../core/theme.dart';
 import '../models/classification_record.dart';
 import '../models/classification_result.dart';
 import '../providers/history_provider.dart';
-import '../widgets/ripeness_badge.dart';
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -17,7 +17,8 @@ Future<void> _export(BuildContext context, HistoryProvider h) async {
   await Clipboard.setData(ClipboardData(text: h.toCsv()));
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text('CSV (${h.records.length} baris) disalin. Tempel di Sheets/Excel.'),
+    content:
+        Text('CSV (${h.records.length} baris) disalin. Tempel di Sheets/Excel.'),
   ));
 }
 
@@ -75,7 +76,7 @@ class HistoryScreen extends StatelessWidget {
                   child: _CountCard(
                     label: ClassificationRecord.kategoriText(r),
                     count: h.counts[r] ?? 0,
-                    color: r.color,
+                    color: r.uiColor,
                   ),
                 ),
             ]);
@@ -87,7 +88,7 @@ class HistoryScreen extends StatelessWidget {
             acc == null
                 ? 'Ketuk item riwayat untuk mengisi label asli (uji akurasi).'
                 : 'Akurasi uji: ${h.correctCount}/${h.labeledCount} benar '
-                '(${(acc * 100).toStringAsFixed(1)}%)',
+                    '(${(acc * 100).toStringAsFixed(1)}%)',
             style: const TextStyle(fontSize: 13, color: Colors.black54),
           ),
         ),
@@ -143,23 +144,24 @@ class _CountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-    decoration: BoxDecoration(
-      color: color.withOpacity(.12),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text('$count',
-          style: TextStyle(
-              fontSize: 24, fontWeight: FontWeight.w700, color: color)),
-      const SizedBox(height: 2),
-      Text(label,
-          textAlign: TextAlign.center,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-    ]),
-  );
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+        decoration: BoxDecoration(
+          color: color.withOpacity(.12),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text('$count',
+              style: TextStyle(
+                  fontSize: 24, fontWeight: FontWeight.w700, color: color)),
+          const SizedBox(height: 2),
+          Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style:
+                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+        ]),
+      );
 }
 
 class _RecordTile extends StatelessWidget {
@@ -181,34 +183,37 @@ class _RecordTile extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Label asli buah ini',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          ),
-          for (final x in Ripeness.values)
-            ListTile(
-              title: Text(ClassificationRecord.kategoriText(x)),
-              trailing:
-              r.labelAsli == x ? const Icon(Icons.check_circle) : null,
-              onTap: () => save(ctx, x),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Label asli buah ini',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
-          if (r.labelAsli != null)
-            ListTile(
-              title: const Text('Hapus label'),
-              leading: const Icon(Icons.delete_outline),
-              onTap: () => save(ctx, null),
-            ),
-        ]),
+            for (final x in Ripeness.values)
+              ListTile(
+                title: Text(ClassificationRecord.kategoriText(x)),
+                trailing:
+                    r.labelAsli == x ? const Icon(Icons.check_circle) : null,
+                onTap: () => save(ctx, x),
+              ),
+            if (r.labelAsli != null)
+              ListTile(
+                title: const Text('Hapus label'),
+                leading: const Icon(Icons.delete_outline),
+                onTap: () => save(ctx, null),
+              ),
+          ]),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = r.ripeness.color;
+    final c = r.ripeness.uiColor;
     final asli = r.labelAsli;
     return GestureDetector(
       onTap: () => _pickLabel(context),
@@ -227,7 +232,7 @@ class _RecordTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child:
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(ClassificationRecord.kategoriText(r.ripeness),
                   style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
@@ -246,7 +251,7 @@ class _RecordTile extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(_fmt(r.createdAt),
                     style:
-                    const TextStyle(fontSize: 12, color: Colors.black45)),
+                        const TextStyle(fontSize: 12, color: Colors.black45)),
               ]),
               if (asli != null) ...[
                 const SizedBox(height: 4),
@@ -258,7 +263,8 @@ class _RecordTile extends StatelessWidget {
                           : Colors.redAccent),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text('Asli: ${ClassificationRecord.kategoriText(asli)}',
+                    child: Text(
+                        'Asli: ${ClassificationRecord.kategoriText(asli)}',
                         style: const TextStyle(fontSize: 12)),
                   ),
                 ]),

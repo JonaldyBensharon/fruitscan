@@ -1,49 +1,36 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
+import '../core/api_exception.dart';
 import '../core/config.dart';
 import '../models/classification_result.dart';
 
-/// Error dengan pesan yang siap ditampilkan ke pengguna.
-class ApiException implements Exception {
-  final String message;
-  const ApiException(this.message);
-  @override
-  String toString() => message;
-}
-
-// Mengirim gambar ke model di cloud, menerima kategori hasil klasifikasi.
+// Mengirim gambar ke model di Cloud dan membaca hasilnya
 class CloudApiService {
   Future<ClassificationResult> classify(
       Uint8List bytes, String filename) async {
-    _validate(bytes, filename);
-    if (Config.useMock) return _mock();
-
     try {
-      final req = http.MultipartRequest(
-          'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
-        ..files.add(http.MultipartFile.fromBytes(
-          'file',
-          bytes,
-          filename: filename,
-          contentType: _mediaType(filename),
-        ));
-      final streamed = await req.send().timeout(Config.apiTimeout);
-      final res = await http.Response.fromStream(streamed);
+      final res = await _post(bytes, filename).timeout(Config.cloudTimeout);
       if (res.statusCode != 200) {
-        throw ApiException(_errorMessage(res));
+        throw ApiException(
+          _errorMessage(res),
+          unreachable: res.statusCode >= 500,
+        );
       }
       return ClassificationResult.fromJson(
           jsonDecode(res.body) as Map<String, dynamic>);
     } on TimeoutException {
       throw ApiException(
-          'Waktu tunggu habis (${Config.apiTimeout.inSeconds} detik). Coba lagi.');
+        'Waktu tunggu habis (${Config.cloudTimeout.inSeconds} detik).',
+        unreachable: true,
+      );
     } on http.ClientException {
       throw const ApiException(
-          'Tidak ada koneksi internet atau server tidak terjangkau.');
+        'Tidak ada koneksi internet atau server tidak terjangkau.',
+        unreachable: true,
+      );
     } on FormatException catch (e) {
       throw ApiException('Response server tidak valid: ${e.message}');
     } on TypeError {
@@ -51,17 +38,16 @@ class CloudApiService {
     }
   }
 
-  void _validate(Uint8List bytes, String filename) {
-    if (bytes.isEmpty) {
-      throw const ApiException('File gambar kosong.');
-    }
-    if (bytes.length > Config.maxImageBytes) {
-      throw const ApiException('Ukuran gambar melebihi 10 MB.');
-    }
-    final ext = filename.split('.').last.toLowerCase();
-    if (!Config.allowedExtensions.contains(ext)) {
-      throw const ApiException('Format gambar harus JPG atau PNG.');
-    }
+  Future<http.Response> _post(Uint8List bytes, String filename) async {
+    final req = http.MultipartRequest(
+        'POST', Uri.parse('${Config.baseUrl}${Config.predictPath}'))
+      ..files.add(http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: filename,
+        contentType: _mediaType(filename),
+      ));
+    return http.Response.fromStream(await req.send());
   }
 
   MediaType _mediaType(String filename) {
@@ -69,7 +55,7 @@ class CloudApiService {
     return MediaType('image', ext == 'png' ? 'png' : 'jpeg');
   }
 
-  /// Backend mengirim {"error":{"code":"...","message":"..."}}.
+  // Backend mengirim {"error":{"code":"...","message":"..."}}.
   String _errorMessage(http.Response res) {
     try {
       final j = jsonDecode(res.body);
@@ -77,15 +63,5 @@ class CloudApiService {
       if (e is Map && e['message'] is String) return e['message'] as String;
     } catch (_) {}
     return 'Server cloud menjawab ${res.statusCode}. Coba lagi nanti.';
-  }
-
-  Future<ClassificationResult> _mock() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
-    final r = Random();
-    return ClassificationResult(
-      Ripeness.values[r.nextInt(Ripeness.values.length)],
-      0.75 + r.nextDouble() * 0.24,
-      modelVersion: 'mock',
-    );
   }
 }

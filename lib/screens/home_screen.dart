@@ -16,17 +16,18 @@ class HomeScreen extends StatelessWidget {
         child: Column(children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(24, 72, 24, 32),
+            padding: const EdgeInsets.fromLTRB(24, 35, 24, 25),
             decoration: const BoxDecoration(
               color: AppColors.forest,
               borderRadius: BorderRadius.only(bottomLeft: Radius.circular(56), bottomRight: Radius.circular(12)),
             ),
             child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Seberapa matang buahmu?',
-                  style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.15)),
+              Text('Bagaimana kondisi buahmu?',
+                  style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, height: 1.15)),
               SizedBox(height: 8),
-              Text('Ambil foto atau pilih dari Drive. Analisis dijalankan di cloud.',
-                  style: TextStyle(color: AppColors.lime, fontSize: 14)),
+              Text('Ambil foto atau pilih dari Drive. Jika koneksi internet memadai, klasifikasi akan menggunakan'
+              ' model di Cloud. Jika koneksi internet terputus, klasifikasi akan menggunakan model lokal.',
+                  style: TextStyle(color: AppColors.lime, fontSize: 13)),
             ]),
           ),
           Padding(
@@ -88,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                   child: p.status == ScanStatus.loading
                       ? const SizedBox(width: 22, height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Analisis kematangan',
+                      : const Text('Periksa Kondisi',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                 ),
               ),

@@ -4,19 +4,13 @@
 // 1 cankered_orange
 // 2 fresh_orange,
 // 3 green_orange
-// 4 rotten_orange.
+// 4 rotten_orange
 enum Ripeness { blackspotted, cankered, fresh, green, rotten }
 
-extension RipenessX on Ripeness {
-  // Label asli dari model/backend.
-  String get modelLabel => switch (this) {
-        Ripeness.blackspotted => 'blackspotted_orange',
-        Ripeness.cankered => 'cankered_orange',
-        Ripeness.fresh => 'fresh_orange',
-        Ripeness.green => 'green_orange',
-        Ripeness.rotten => 'rotten_orange',
-      };
+// Asal hasil klasifikasi
+enum InferenceSource { cloud, local }
 
+extension RipenessX on Ripeness {
   // Nama kategori yang tampil di aplikasi.
   String get displayName => switch (this) {
         Ripeness.blackspotted => 'Berbercak Hitam',
@@ -68,8 +62,13 @@ class ClassificationResult {
   final Ripeness ripeness;
   final double confidence;
   final String? modelVersion;
-  const ClassificationResult(this.ripeness, this.confidence,
-      {this.modelVersion});
+  final InferenceSource source;
+  const ClassificationResult(
+    this.ripeness,
+    this.confidence, {
+    this.modelVersion,
+    this.source = InferenceSource.cloud,
+  });
 
   /// Respons cloud:
   /// {"kategori": "rotten_orange", "confidence": 0.97, "modelVersion": "v1"}
@@ -84,6 +83,7 @@ class ClassificationResult {
       r,
       (j['confidence'] as num).toDouble(),
       modelVersion: j['modelVersion'] as String?,
+      source: InferenceSource.cloud,
     );
   }
 }
