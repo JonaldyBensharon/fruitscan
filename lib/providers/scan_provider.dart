@@ -3,20 +3,19 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/classification_result.dart';
 import '../services/classifier_service.dart';
-import '../services/drive_service.dart';
 import '../services/firestore_service.dart';
 
 enum ScanStatus { idle, loading, done, error }
 
 class ScanProvider extends ChangeNotifier {
-  final _classifier = ClassifierService(); 
+  final _classifier = ClassifierService();
   final _store = FirestoreService();
-  final drive = DriveService();
   final _picker = ImagePicker();
 
   Uint8List? imageBytes;
   String fileName = 'fruit.jpg';
-  String source = 'device'; // 'device' | 'drive'
+  // Dipertahankan agar struktur data riwayat di Firestore tidak berubah.
+  final String source = 'device';
   ScanStatus status = ScanStatus.idle;
   ClassificationResult? result;
   String? lastScanId; // id dokumen riwayat dari analisis terakhir
@@ -28,21 +27,7 @@ class ScanProvider extends ChangeNotifier {
   Future<void> pickFromDevice(ImageSource src) async {
     final f = await _picker.pickImage(source: src, maxWidth: 1024);
     if (f == null) return;
-    source = 'device';
     setImage(await f.readAsBytes(), f.name);
-  }
-
-  Future<void> pickFromDrive(String id, String name) async {
-    status = ScanStatus.loading;
-    notifyListeners();
-    try {
-      source = 'drive';
-      setImage(await drive.download(id), name);
-    } catch (e) {
-      status = ScanStatus.error;
-      error = _msg(e);
-      notifyListeners();
-    }
   }
 
   void setImage(Uint8List bytes, String name) {

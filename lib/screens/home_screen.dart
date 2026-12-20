@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
               Text('Bagaimana kondisi buahmu?',
                   style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, height: 1.15)),
               SizedBox(height: 8),
-              Text('Ambil foto atau pilih dari Drive. Jika koneksi internet memadai, klasifikasi akan menggunakan'
+              Text('Silakan pilih gambar dari perangkat. Jika koneksi internet memadai, klasifikasi akan menggunakan'
               ' model di Cloud. Jika koneksi internet terputus, klasifikasi akan menggunakan model lokal.',
                   style: TextStyle(color: AppColors.lime, fontSize: 13)),
             ]),
@@ -60,8 +60,6 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 _SourceButton(Icons.photo_camera_outlined, 'Kamera',
                         () => p.pickFromDevice(ImageSource.camera)),
-                const SizedBox(width: 10),
-                _SourceButton(Icons.cloud_outlined, 'Drive', () => context.push('/drive')),
               ]),
               const SizedBox(height: 24),
               if (p.status == ScanStatus.error)
