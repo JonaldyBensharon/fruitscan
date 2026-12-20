@@ -29,7 +29,7 @@ Aplikasi mobile berbasis Flutter untuk mengklasifikasikan **kondisi buah jeruk**
 
 ## Fitur Utama
 
-- **Tiga sumber gambar**: galeri, kamera, dan Google Drive.
+- **Dua sumber gambar**: galeri dan kamera.
 - **Klasifikasi hibrida**: memakai model di Cloud bila terhubung, beralih ke model lokal bila tidak.
 - **Hasil informatif**: kategori, penjelasan singkat, saran, tingkat keyakinan (*confidence*), serta informasi apakah hasil diproses di Cloud atau di perangkat.
 - **Riwayat analisis**: tersimpan di Cloud Firestore beserta jumlah hasil per kategori.
@@ -157,7 +157,7 @@ Contoh respons `/predict`:
 | Aplikasi mobile | Flutter (Dart), Material 3, Google Fonts |
 | State management | `provider` |
 | Navigasi | `go_router` |
-| Pemilihan gambar | `image_picker`, Google Drive API (`googleapis`, `google_sign_in`) |
+| Pemilihan gambar | `image_picker` |
 | Inferensi lokal | `tflite_flutter`, `image` (preprocessing) |
 | Komunikasi Cloud | `http`, `http_parser` |
 | Autentikasi & data | Firebase Auth (login anonim), Cloud Firestore |
